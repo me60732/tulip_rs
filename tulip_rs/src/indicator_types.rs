@@ -26,7 +26,7 @@ pub trait Indicator<const I: usize, const OP: usize> {
         options[OP - 1] as usize + 1
     }
     fn output_length(data_len: usize, options: &[f64; OP]) -> usize {
-        data_len - Self::min_data(options) + 1
+        data_len + 1 - Self::min_data(options)
     }
     fn indicator(
         inputs: &[&[f64]; I],

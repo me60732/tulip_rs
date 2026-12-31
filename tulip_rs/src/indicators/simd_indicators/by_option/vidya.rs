@@ -179,10 +179,15 @@ pub(crate) fn indicator_by_options<const N: usize>(
             long_sd_line
         ); //capacity - 1 because vidya_line recieve 1 output bar in init_state
 
-        if i == 0 {
-            want_optional_outputs =
-                crate::calc_want_flags!(short_sma_line, long_sma_line, short_sd_line, long_sd_line);
-        }
+        // With the minimum number of bars the long lines are empty, so one lane is not enough to
+        // tell which outputs were requested.
+        let want =
+            crate::calc_want_flags!(short_sma_line, long_sma_line, short_sd_line, long_sd_line);
+        want_optional_outputs.0 |= want.0;
+        want_optional_outputs.1 |= want.1;
+        want_optional_outputs.2 |= want.2;
+        want_optional_outputs.3 |= want.3;
+        want_optional_outputs.4 |= want.4;
         let mut output_buffer = vec![
             vidya_line,
             short_sma_line,
