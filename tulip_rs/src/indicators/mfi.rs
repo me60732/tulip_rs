@@ -14,6 +14,9 @@ pub const INPUTS: usize = 4;
 /// Number of option parameters required by this indicator.
 pub const OPTIONS: usize = 1;
 
+/// Total money flow under which the window counts as empty: the running sums keep rounding residue.
+pub(crate) const MIN_TOTAL: f64 = 1e-14;
+
 impl TIndicatorState<4> for IndicatorState {
     fn batch_indicator(
         &mut self,
@@ -130,7 +133,7 @@ impl TState for State<Warm> {
         self.neg_sum += neg_flow - neg_flow_old;
 
         let total = self.pos_sum + self.neg_sum;
-        if total < 1e-14 {
+        if total < MIN_TOTAL {
             0.0
         } else {
             self.pos_sum / total * 100.0
