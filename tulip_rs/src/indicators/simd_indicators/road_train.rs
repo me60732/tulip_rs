@@ -111,7 +111,15 @@ pub struct PrimeMover<'a, const N: usize, S, O = ()> {
 
 impl<'a, const N: usize, S: 'a, O: 'a> PrimeMover<'a, N, S, O> {
     /// Creates an empty `PrimeMover` with pre-allocated internal buffers.
+    ///
+    /// `N` must be a power of two up to 64: these are the widths that `drive` dispatches.
     pub fn new() -> Self {
+        const {
+            assert!(
+                N.is_power_of_two() && N <= 64,
+                "the number of SIMD lanes must be a power of two up to 64"
+            )
+        };
         Self {
             odometer: 0,
             assets: Vec::with_capacity(N),
