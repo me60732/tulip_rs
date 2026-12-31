@@ -3,7 +3,7 @@ use crate::indicators::simd_indicators::road_train::{Asset, Driver, PrimeMover};
 use crate::indicators::simd_indicators::trima_simd::{SimdState, TSimdState, TState};
 use crate::indicators::trima::{Indicator, IndicatorState, State, Trima, INPUTS, OPTIONS};
 use crate::types::{IndicatorError, Warm};
-use crate::{common::validate_options, common_simd::assets::validate_inputs};
+use crate::{common::validate_periods_from_two, common_simd::assets::validate_inputs};
 use std::simd::Simd;
 
 /// SIMD driver that advances the Triangular Moving Average (TRIMA) across `N` asset lanes per scheduling epoch.
@@ -72,7 +72,7 @@ pub(crate) fn indicator_by_assets<const N: usize>(
     _optional_outputs: Option<&[bool]>,
 ) -> Result<(Vec<Vec<Vec<f64>>>, Vec<IndicatorState>), IndicatorError> {
     validate_inputs::<INPUTS>(inputs, Trima::min_data(options))?;
-    validate_options(options)?;
+    validate_periods_from_two(options)?;
     let period = options[0] as usize;
     let m1 = (period + 1) / 2;
 

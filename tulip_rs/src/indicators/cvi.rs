@@ -35,6 +35,7 @@ impl State<Cold> {
         let (multiplier, inv_multiplier) = multiplier(period);
         let mut ema = high[0] - low[0];
         let mut buffer = Buffer::new(period);
+        buffer.push(ema); // with a period of 1 the loop below does not run
 
         for i in 1..period * 2 - 1 {
             ema = calc_ema(high[i] - low[i], ema, multiplier, inv_multiplier);

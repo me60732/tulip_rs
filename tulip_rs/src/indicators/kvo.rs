@@ -119,16 +119,17 @@ impl State<Cold> {
                     *volume.get_unchecked(i),
                 )
             };
-            if i == 1 {
+            let short_ema = if i == 1 {
                 let vf = state.calc_vf(inputs);
                 state.short_ema.ema = vf;
                 state.long_ema.ema = vf;
+                vf
             } else {
-                let (_, short_ema, _) = state.calc(inputs);
-                crate::init_store_optional_outputs!(i, high.len(),
-                    short_ema_line => short_ema
-                );
-            }
+                state.calc(inputs).1
+            };
+            crate::init_store_optional_outputs!(i, high.len(),
+                short_ema_line => short_ema
+            );
         }
         state
     }

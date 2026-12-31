@@ -99,6 +99,11 @@ impl State<Cold> {
         signal_line: &mut [f64],
     ) -> State<Warm> {
         let mut state = Self::new(high[0], low[0], period);
+        if state.buffer.is_full() {
+            // With a period of 1 the first bar already gives the first output.
+            let medprice = calc_medprice(high[0], low[0]);
+            (fisher_line[0], signal_line[0]) = state.calc_fisher(medprice, medprice, medprice);
+        }
         let mut i = 1;
         while !state.buffer.is_full() {
             let medprice = calc_medprice(high[i], low[i]);

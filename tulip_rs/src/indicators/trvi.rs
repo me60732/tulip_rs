@@ -1,4 +1,4 @@
-use crate::common::{validate_inputs, validate_options};
+use crate::common::{validate_inputs, validate_periods_from_two};
 #[cfg(feature = "simd_options")]
 pub use crate::indicator_types::IndicatorByOptions;
 #[cfg(any(feature = "simd_assets", feature = "simd_options"))]
@@ -190,10 +190,10 @@ impl Indicator<INPUTS, OPTIONS> for Trvi {
         options: &[f64; OPTIONS],
         optional_outputs: Option<&[bool]>,
     ) -> IndicatorResult<Self::IndicatorState> {
-        validate_options(options)?;
+        validate_periods_from_two(options)?;
         let period = options[0] as usize;
 
-        validate_inputs(inputs, Ema::min_data(options))?;
+        validate_inputs(inputs, Self::min_data(options))?;
         let [high, low, close] = *inputs;
         let (mut trvi_line, (mut tr_line, mut ema_line)) = {
             let capacity = Self::output_length(high.len(), options);

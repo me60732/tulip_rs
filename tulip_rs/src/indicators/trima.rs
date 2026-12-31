@@ -1,4 +1,4 @@
-use crate::common::{validate_inputs, validate_options};
+use crate::common::{validate_inputs, validate_periods_from_two};
 #[cfg(feature = "simd_options")]
 pub use crate::indicator_types::IndicatorByOptions;
 #[cfg(any(feature = "simd_assets", feature = "simd_options"))]
@@ -239,7 +239,7 @@ impl Indicator<INPUTS, OPTIONS> for Trima {
         options: &[f64; OPTIONS],
         _optional_outputs: Option<&[bool]>,
     ) -> Result<(Vec<Vec<f64>>, IndicatorState), IndicatorError> {
-        validate_options(options)?;
+        validate_periods_from_two(options)?;
         validate_inputs(inputs, Self::min_data(options))?;
         let period = options[0] as usize;
         let real = inputs[0];

@@ -1,3 +1,4 @@
+use crate::common::validate_periods_from_two;
 use crate::common_simd::options::{validate_inputs, validate_options};
 use crate::indicators::simd_indicators::road_train::{Asset, Driver, PrimeMover};
 use crate::types::{IndicatorError, Warm};
@@ -93,7 +94,7 @@ pub(crate) fn indicator_by_options<const N: usize>(
     optional_outputs: Option<&[bool]>,
 ) -> Result<(Vec<Vec<Vec<f64>>>, Vec<IndicatorState>), IndicatorError> {
     validate_inputs::<OPTIONS>(inputs, options, Adxr::min_data)?;
-    validate_options(options, None)?;
+    validate_options(options, Some(validate_periods_from_two))?;
 
     let mut road_train = PrimeMover::<N, State<Warm>>::new();
     let mut want_optional_outputs = (false, false, false, false, false);

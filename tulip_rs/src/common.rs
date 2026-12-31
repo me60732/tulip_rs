@@ -46,3 +46,21 @@ pub(crate) fn validate_options(options: &[f64]) -> Result<(), IndicatorError> {
     }
     Ok(())
 }
+
+/// Validates the options of the indicators whose warm-up needs periods of at least two bars.
+///
+/// # Arguments
+///
+/// * `options` - The periods of the indicator.
+///
+/// # Returns
+///
+/// `InvalidOptions` if any period is shorter than two bars.
+pub(crate) fn validate_periods_from_two<const OPTIONS_WIDTH: usize>(
+    options: &[f64; OPTIONS_WIDTH],
+) -> Result<(), IndicatorError> {
+    if options.iter().any(|&period| period < 2.0) {
+        return Err(IndicatorError::InvalidOptions);
+    }
+    Ok(())
+}

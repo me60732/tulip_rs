@@ -9,9 +9,23 @@ pub(crate) mod imports {
     pub(crate) use crate::indicators::mfi::IndicatorState as State;
     pub(crate) use crate::indicators::simd_indicators::simd_types::F64Constants;
     pub(crate) use crate::ring_buffer::multi_buffer::multi_buffer::{MultiBuffer, SimdRingBuffer};
-    pub(crate) use std::simd::{cmp::SimdPartialOrd, num::SimdFloat, Select, Simd};
+    pub(crate) use std::simd::{cmp::SimdPartialOrd, Select, Simd};
 }
 pub use crate::types::Warm;
+
+/// `positive / total * 100`, or 0 when no money flowed in the window, as in the scalar version.
+#[inline(always)]
+fn calc_index<const N: usize>(
+    pos_sum: std::simd::Simd<f64, N>,
+    neg_sum: std::simd::Simd<f64, N>,
+) -> std::simd::Simd<f64, N> {
+    use imports::*;
+    let total = pos_sum + neg_sum;
+    total
+        .simd_lt(Simd::splat(crate::indicators::mfi::MIN_TOTAL))
+        .select(F64Constants::ZERO, pos_sum / total * F64Constants::HUNDRED)
+}
+
 pub mod assets {
     use super::imports::*;
     use super::*;
@@ -99,8 +113,7 @@ pub mod assets {
             self.pos_sum += pos_flow - old[0];
             self.neg_sum += neg_flow - old[1];
 
-            self.pos_sum / (self.pos_sum + self.neg_sum).simd_max(F64Constants::EPSILON)
-                * F64Constants::HUNDRED
+            calc_index(self.pos_sum, self.neg_sum)
         }
     }
 }
@@ -208,8 +221,7 @@ pub mod options {
             self.pos_sum += Simd::splat(pos_flow) - Simd::from_array(pos_flow_old);
             self.neg_sum += Simd::splat(neg_flow) - Simd::from_array(neg_flow_old);
 
-            self.pos_sum / (self.pos_sum + self.neg_sum).simd_max(F64Constants::EPSILON)
-                * F64Constants::HUNDRED
+            calc_index(self.pos_sum, self.neg_sum)
         }
     }
 }

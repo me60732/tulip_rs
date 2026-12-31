@@ -58,7 +58,7 @@ impl TIndicatorState<1> for IndicatorState {
             (&mut short_sma_line, &mut long_sma_line),
         );
         self.volume.drain(..self.volume.len() - self.periods.1);
-        Ok(vec![vosc_line])
+        Ok(vec![vosc_line, short_sma_line, long_sma_line])
     }
 }
 #[derive(Serialize, Deserialize, Clone)]

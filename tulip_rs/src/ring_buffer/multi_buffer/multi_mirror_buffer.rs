@@ -402,14 +402,22 @@ impl<const B: usize, T: BufferElement> MultiMirrorBuffer<B, T, Warm> {
     ///
     /// Used by `simd_state_impl!` as `from_mirror_buffers`. Each input buffer must have
     /// been allocated with mirror layout (`vals.len() == 2 * capacity`).
+    ///
+    /// The lanes share one index, but assets with different bar counts have pushed a
+    /// different number of values, so every lane is realigned to start at its oldest value.
     pub fn from_mirror_buffers(buffers: Vec<&SingleMirrorBuffer<Warm, T>>) -> Self {
         debug_assert_eq!(buffers.len(), B);
         let capacity = buffers[0].capacity;
-        let buffer_vals: [Vec<T>; B] = core::array::from_fn(|i| buffers[i].vals.clone());
+        let buffer_vals: [Vec<T>; B] = core::array::from_fn(|i| {
+            let mut vals = Vec::with_capacity(2 * capacity);
+            vals.extend_from_slice(buffers[i].get_slice());
+            vals.extend_from_within(..);
+            vals
+        });
         Self {
             vals: buffer_vals,
-            index: buffers[0].index,
-            prev_idx: buffers[0].prev_idx,
+            index: 0,
+            prev_idx: capacity.saturating_sub(1),
             capacity,
             count: capacity,
             state: std::marker::PhantomData,

@@ -4,7 +4,7 @@ use crate::indicators::simd_indicators::trix_simd::{SimdState, TSimdState, TStat
 use crate::indicators::trix::{Indicator, IndicatorState, State, Trix, INPUTS, OPTIONS};
 use crate::indicators::{dema::Dema, ema::Ema, tema::Tema};
 use crate::types::{IndicatorError, Warm};
-use crate::{common::validate_options, common_simd::assets::validate_inputs};
+use crate::{common::validate_periods_from_two, common_simd::assets::validate_inputs};
 use std::simd::Simd;
 
 /// SIMD driver that advances the Triple Exponential Oscillator (TRIX) across `N` asset lanes per scheduling epoch.
@@ -86,7 +86,7 @@ pub(crate) fn indicator_by_assets<const N: usize>(
     optional_outputs: Option<&[bool]>,
 ) -> Result<(Vec<Vec<Vec<f64>>>, Vec<IndicatorState>), IndicatorError> {
     validate_inputs::<INPUTS>(inputs, Trix::min_data(options))?;
-    validate_options(options)?;
+    validate_periods_from_two(options)?;
     let period = options[0] as usize;
     let mut output_buffers = Vec::with_capacity(N);
 

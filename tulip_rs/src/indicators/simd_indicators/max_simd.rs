@@ -258,6 +258,10 @@ pub(crate) fn find_max_scalar(window: &[f64], current: f64) -> (f64, usize) {
 }
 
 pub(crate) fn find_max_simd<const N: usize>(window: &[f64], current: f64) -> (f64, usize) {
+    // a period of 1 leaves nothing before `current` to search
+    if window.is_empty() {
+        return (current, 0);
+    }
     let mut global_max = Simd::<f64, N>::splat(unsafe { *window.get_unchecked(0) });
     let mut max_idx = 0;
     let search_window = unsafe { window.get_unchecked(1..) };

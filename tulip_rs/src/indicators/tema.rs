@@ -1,4 +1,4 @@
-use crate::common::{validate_inputs, validate_options};
+use crate::common::{validate_inputs, validate_periods_from_two};
 #[cfg(feature = "simd_options")]
 pub use crate::indicator_types::IndicatorByOptions;
 #[cfg(any(feature = "simd_assets", feature = "simd_options"))]
@@ -180,7 +180,7 @@ impl Indicator<INPUTS, OPTIONS> for Tema {
         options: &[f64; OPTIONS],
         optional_outputs: Option<&[bool]>,
     ) -> IndicatorResult<Self::IndicatorState> {
-        validate_options(options)?;
+        validate_periods_from_two(options)?;
 
         validate_inputs(inputs, Self::min_data(options))?;
         let (mut tema_line, mut dema_line, mut ema_line, mut state, real);
