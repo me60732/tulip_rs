@@ -119,7 +119,8 @@ impl Indicator<INPUTS, OPTIONS> for Zlema {
         }],
     };
     fn min_data(options: &[f64; OPTIONS]) -> usize {
-        ((options[0] as usize - 1) / 2) + 1
+        // the lag is at least one bar, as in `indicator`
+        ((options[0] as usize - 1) / 2).max(1) + 1
     }
 
     fn indicator(

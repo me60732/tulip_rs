@@ -139,7 +139,7 @@ impl TState for State<Warm> {
 }
 
 pub(crate) fn validate_options(options: &[f64; OPTIONS]) -> Result<(), IndicatorError> {
-    if options[0] < 1.0 || options[1] <= options[0] || options[2] < 1.0 {
+    if options[0] < 1.0 || options[1] <= options[0] || options[2] < 2.0 {
         return Err(IndicatorError::InvalidOptions);
     }
     Ok(())

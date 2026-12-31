@@ -3,6 +3,7 @@ use crate::indicator_types::TSimdState;
 use crate::indicators::simd_indicators::road_train::{Asset, Driver, PrimeMover};
 use crate::types::{IndicatorError, Warm};
 //use std::simd::cmp::SimdPartialOrd;
+use crate::common::validate_periods_from_two;
 use crate::common_simd::options::{validate_inputs, validate_options};
 use crate::indicators::dema::Dema;
 use crate::indicators::ema::Ema;
@@ -80,7 +81,7 @@ pub(crate) fn indicator_by_options<const N: usize>(
     optional_outputs: Option<&[bool]>,
 ) -> Result<(Vec<Vec<Vec<f64>>>, Vec<IndicatorState>), IndicatorError> {
     validate_inputs::<OPTIONS>(inputs, options, Tema::min_data)?;
-    validate_options(options, None)?;
+    validate_options(options, Some(validate_periods_from_two))?;
     let mut output_buffers = Vec::with_capacity(N);
 
     let mut road_train = PrimeMover::<N, State<Warm>>::new();

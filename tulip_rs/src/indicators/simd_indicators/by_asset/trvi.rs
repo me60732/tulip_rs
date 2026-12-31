@@ -1,5 +1,5 @@
 //use crate::common::validate_inputs;
-use crate::common::validate_options;
+use crate::common::validate_periods_from_two;
 use crate::common_simd::assets::validate_inputs;
 pub use crate::indicator_types::{Indicator, TSimdState, TState};
 use crate::indicators::simd_indicators::road_train::{Asset, Driver, PrimeMover};
@@ -95,7 +95,7 @@ pub(crate) fn indicator_by_assets<const N: usize>(
     optional_outputs: Option<&[bool]>,
 ) -> Result<(Vec<Vec<Vec<f64>>>, Vec<IndicatorState>), IndicatorError> {
     validate_inputs::<INPUTS>(inputs, Trvi::min_data(options))?;
-    validate_options(options)?;
+    validate_periods_from_two(options)?;
     let period = options[0] as usize;
 
     let mut road_train = PrimeMover::<N, State<Warm>>::new();

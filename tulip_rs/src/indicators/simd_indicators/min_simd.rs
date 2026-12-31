@@ -262,6 +262,10 @@ pub(crate) fn find_min_scalar(window: &[f64], current: f64) -> (f64, usize) {
 }
 
 pub(crate) fn find_min_simd<const N: usize>(window: &[f64], current: f64) -> (f64, usize) {
+    // a period of 1 leaves nothing before `current` to search
+    if window.is_empty() {
+        return (current, 0);
+    }
     let mut global_min = Simd::<f64, N>::splat(unsafe { *window.get_unchecked(0) });
     let mut min_idx = 0;
     let search_window = unsafe { window.get_unchecked(1..) };
