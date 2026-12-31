@@ -62,14 +62,14 @@ impl State<Cold> {
         mass_line: &mut [f64],
     ) -> (usize, State<Warm>) {
         let (mut ema_state, mut ema_signal, mut buffer, mut sum) = (
-            EmaState::new(high[0] - low[0], 9).into_warm(),
+            EmaState::new((high[0] - low[0]).max(f64::EPSILON), 9).into_warm(),
             0.0,
             Buffer::new(period),
             0.0,
         );
         let mut i = 1;
         while !buffer.is_full() {
-            let hl_diff = high[i] - low[i];
+            let hl_diff = (high[i] - low[i]).max(f64::EPSILON); // as in `calc`
             let ema = ema_state.calc(hl_diff);
             if i == 8 {
                 ema_signal = ema;
