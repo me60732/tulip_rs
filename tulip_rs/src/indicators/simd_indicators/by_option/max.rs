@@ -148,14 +148,15 @@ pub(crate) fn indicator_by_options<const N: usize>(
         output_buffers[orig_idx] = std::mem::take(&mut output_buffers_sorted[sorted_pos]);
     }
 
-    let mut states = Vec::with_capacity(N);
+    let mut states: Vec<Option<IndicatorState>> = (0..N).map(|_| None).collect();
     for (sorted_pos, state) in states_vec.into_iter().enumerate() {
         let orig_idx = sorted_indices[sorted_pos];
-        states.push(IndicatorState::new(
+        states[orig_idx] = Some(IndicatorState::new(
             inputs[0],
             state,
             periods_unsorted[orig_idx],
         ));
     }
+    let states = states.into_iter().flatten().collect();
     Ok((output_buffers, states))
 }
